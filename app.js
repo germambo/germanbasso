@@ -12,6 +12,7 @@
   var capaObras = document.getElementById('capaObras');
   var capaFicha = document.getElementById('capaFicha');
   var capaVideo = document.getElementById('capaVideo');
+  var capaContacto = document.getElementById('capaContacto');
 
   var lang = leer('vaso-lang') === 'en' ? 'en' : 'es';
   var obras = D.obras.filter(function (o) { return !o.oculta; });   // «oculta: true» en contenido.js la saca
@@ -58,6 +59,7 @@
       r.en = partes[0] === 'en';
       if (r.en) partes.shift();
       if (porId[partes[0]]) { r.id = partes[0]; r.ficha = partes[1] === 'ficha'; }
+      else if (partes[0] === 'contacto') r.capa = 'contacto';
     }
     // Lo que va después del #: la vista previa, los links viejos y las capas.
     var h = dec(location.hash.replace(/^#/, ''));
@@ -68,6 +70,8 @@
     return r;
   }
   function direccion(id, ficha, capa) {
+    // El contacto tiene su propia dirección: vaso.ar/contacto/
+    if (capa === 'contacto') return carpetas ? RAIZ + (lang === 'en' ? 'en/' : '') + 'contacto/' : '#contacto';
     if (!carpetas) return capa ? '#' + capa : id ? '#' + (ficha ? 'ficha-' + id : id) : location.href.split('#')[0];
     return RAIZ + (lang === 'en' ? 'en/' : '') + (id ? id + '/' + (ficha ? 'ficha/' : '') : '') + (capa ? '#' + capa : '');
   }
@@ -778,7 +782,7 @@
   /* ---------------------------------------------------------------- capas */
   var abridor = null;
   var btnObras = document.getElementById('btnObras');
-  function capaAbierta() { return !capaObras.hidden || !capaFicha.hidden || !capaVideo.hidden; }
+  function capaAbierta() { return !capaObras.hidden || !capaFicha.hidden || !capaVideo.hidden || !capaContacto.hidden; }
   // Lo que tapa el video (la ficha, el video grande). El panel de Obras no: deja
   // la mitad izquierda a la vista y el clip sigue andando.
   function capaTapa() { return !capaFicha.hidden || !capaVideo.hidden; }
@@ -824,6 +828,7 @@
     abridor = document.activeElement;
     if (capa !== capaObras) cerrarPanel();
     if (capa !== capaFicha) capaFicha.hidden = true;
+    if (capa !== capaContacto) capaContacto.hidden = true;
     if (capa === capaObras) mostrarPanel(); else capa.hidden = false;
     capa.scrollTop = 0;
     if (capaTapa()) slides[actual].video.pause();
@@ -838,7 +843,7 @@
   }
   function ocultarCapas() {
     var habia = capaAbierta();
-    cerrarPanel(); capaFicha.hidden = true;
+    cerrarPanel(); capaFicha.hidden = true; capaContacto.hidden = true;
     if (habia) {
       var s = slides[actual];
       if (s.video.getAttribute('src')) reproducir(s);
@@ -866,6 +871,22 @@
       '<nav class="indice" aria-labelledby="tituloObras"><h2 class="solo-lector" id="tituloObras">' + esc(ui('principales')) + '</h2>' +
       obras.map(fila).join('') + '</nav></div>';
   }
+  /* Contacto: como la carátula de una ficha, sobre el video de la obra que se
+     estaba viendo (sigue andando, muy oscurecido). */
+  function htmlContacto() {
+    var c = D.contacto;
+    return '<div class="capa-barra"><button type="button" data-cerrar>← ' + esc(ui('volver')) + '</button><span></span></div>' +
+      '<section class="contacto-cuerpo"><h1 id="tituloContacto">' + esc(ui('contacto')) + '</h1>' +
+      '<div class="contacto-datos"><p class="contacto-mail"><a href="mailto:' + c.email + '">' + esc(c.email) + '</a>' +
+      '<button type="button" class="accion copiar" data-copiar>' + corchetes(ui('copiar')) + '</button></p>' +
+      '<p><a href="' + c.instagram.url + '" target="_blank" rel="noopener">Instagram ' + esc(c.instagram.usuario) + '</a></p></div></section>';
+  }
+  function abrirContacto() {
+    capaContacto.innerHTML = htmlContacto();
+    abrirCapa(capaContacto, direccion(null, false, 'contacto'), null);
+    document.title = ui('contacto') + ' · ' + D.nombre;
+    evento('abrir_contacto', {});
+  }
   function abrirObras(contacto) {
     capaObras.innerHTML = htmlObras();
     // Encima de la obra que está en la dirección: vaso.ar/carrero/#obras
@@ -881,7 +902,6 @@
   function htmlFicha(o) {
     var f = o.ficha || {};
     var i = enPortada.indexOf(o);
-    var c = D.contacto;
     var dl = (f.creditos || []).map(function (x) { return '<div><dt>' + esc(t(x[0])) + '</dt><dd>' + esc(t(x[1])) + '</dd></div>'; }).join('');
     var h = '<div class="capa-barra"><button type="button" data-cerrar>← ' + esc(ui('volver')) + '</button>' +
       '<span class="pagina"><button type="button" class="flecha" data-paso="-1" aria-label="' + esc(ui('fichaAnterior')) + '">‹</button>' +
@@ -893,12 +913,8 @@
       (f.frase ? '<p class="frase">' + esc(t(f.frase)) + '</p>' : '<p>' + esc(t(f.linea)) + '</p>') +
       (f.credito ? '<p class="credito">' + esc(t(f.credito)) + '</p>' : '') +
       '<div class="acciones">' + (o.ver && !o.ver.ficha ? htmlAcciones(o, false) : '') + '</div></div>' +
-      // Pie de la carátula: el contacto (con el mail y «Copiar», que copia el mail)
-      // a un lado y el Instagram al otro.
-      '<div class="caratula-pie"><p>' + esc(ui('contacto')) + '<br><a href="mailto:' + c.email + '">' + esc(c.email) + '</a>' +
-      '<button type="button" class="accion copiar" data-copiar>' + corchetes(ui('copiar')) + '</button></p>' +
-      '<button type="button" class="bajar" data-bajar aria-label="' + esc(ui('mas')) + '"><svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l13 13L27 1"/></svg></button>' +
-      '<p class="nota"><a href="' + c.instagram.url + '" target="_blank" rel="noopener">Instagram ' + esc(c.instagram.usuario) + '</a></p></div></section>' +
+      // Pie de la carátula: solo la flecha para bajar (el contacto tiene su página).
+      '<div class="caratula-pie"><button type="button" class="bajar" data-bajar aria-label="' + esc(ui('mas')) + '"><svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l13 13L27 1"/></svg></button></div></section>' +
       '<div class="detalle"><div class="dos"><div><h2 class="et">' + esc(ui('sinopsis')) + '</h2><p class="sinopsis">' + esc(t(f.sinopsis)) + '</p></div>' +
       (dl ? '<div><h2 class="et">' + esc(ui('creditos')) + '</h2><dl class="dl">' + dl + '</dl></div>' : '') + '</div>';
     if (f.premios) h += '<section><h2 class="et">' + esc(ui('premios')) + '</h2><div class="premios">' + agruparPremios(f.premios).map(function (g) {
@@ -1004,10 +1020,10 @@
     ir(0, carpetas);
     if (carpetas) marcar(direccion(null), null, false, null);
   });
-  // «Obras» abre el panel; si ya está abierto, lo cierra. (El contacto está al
-  // final del panel y en la carátula de cada ficha: no va en el encabezado.)
+  // «Obras» abre el panel; si ya está abierto, lo cierra. «Contacto», lo mismo con su página.
   btnObras.setAttribute('aria-expanded', 'false');
   btnObras.addEventListener('click', function () { if (!capaObras.hidden) cerrarCapa(); else abrirObras(false); });
+  document.getElementById('btnContacto').addEventListener('click', function () { if (!capaContacto.hidden) cerrarCapa(); else abrirContacto(); });
   document.getElementById('btnLang').addEventListener('click', cambiarIdioma);
   document.getElementById('btnAnt').addEventListener('click', function () { ir(actual - 1); });
   document.getElementById('btnSig').addEventListener('click', function () { ir(actual + 1); });
@@ -1020,6 +1036,7 @@
   function textosBarra() {
     raiz.lang = lang;
     document.getElementById('btnObras').textContent = ui('obras');
+    document.getElementById('btnContacto').textContent = ui('contacto');
     var bl = document.getElementById('btnLang');
     pintarSonido();
     bl.textContent = ui('lang'); bl.setAttribute('aria-label', ui('langNombre')); bl.setAttribute('lang', lang === 'es' ? 'en' : 'es');
@@ -1032,6 +1049,7 @@
     textosBarra();
     slides.forEach(function (s) { s.banda.innerHTML = htmlBanda(s); });
     if (!capaObras.hidden) capaObras.innerHTML = htmlObras();
+    if (!capaContacto.hidden) capaContacto.innerHTML = htmlContacto();
     if (!capaFicha.hidden) { var fo = porId[capaFicha.getAttribute('data-id')]; if (fo) { var y = capaFicha.scrollTop; pintarFicha(fo); capaFicha.scrollTop = y; } }
     if (carpetas) { var r = leerDireccion(); marcar(direccion(r.id, r.ficha, r.capa), r.id, false, history.state); }
   }
@@ -1067,15 +1085,20 @@
     // idioma elegido (un paso anterior del «Atrás» puede estar en el otro).
     if (carpetas) { var bien = direccion(r.id, r.ficha, r.capa); if (!igual(bien)) history.replaceState(history.state, '', bien); }
     ponerTitulo(r.id);
+    if (r.capa === 'contacto') {
+      if (capaContacto.hidden) { capaContacto.innerHTML = htmlContacto(); cerrarPanel(); capaFicha.hidden = true; capaContacto.hidden = false; }
+      document.title = ui('contacto') + ' · ' + D.nombre;
+      return;
+    }
     if (r.ficha) {
-      if (capaFicha.hidden || capaFicha.getAttribute('data-id') !== r.id) { pintarFicha(porId[r.id]); capaFicha.scrollTop = 0; cerrarPanel(); capaFicha.hidden = false; slides[actual].video.pause(); evento('abrir_ficha', { obra: r.id }); }
+      if (capaFicha.hidden || capaFicha.getAttribute('data-id') !== r.id) { pintarFicha(porId[r.id]); capaFicha.scrollTop = 0; cerrarPanel(); capaContacto.hidden = true; capaFicha.hidden = false; slides[actual].video.pause(); evento('abrir_ficha', { obra: r.id }); }
       var i0 = enPortada.indexOf(porId[r.id]);
       if (i0 >= 0 && i0 !== actual) ir(i0, true);
       return;
     }
     if (r.capa) {
       if (capaObras.hidden) {
-        capaObras.innerHTML = htmlObras(); capaFicha.hidden = true; mostrarPanel();
+        capaObras.innerHTML = htmlObras(); capaFicha.hidden = true; capaContacto.hidden = true; mostrarPanel();
       }
       return;
     }

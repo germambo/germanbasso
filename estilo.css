@@ -207,7 +207,7 @@ a:hover, button:hover { color: var(--sub); }
     --cw: min(100vw, calc(var(--ch) * .82));
   }
   body { font-size: 13px; }
-  .nav { gap: 18px; }
+  .nav { gap: 14px; }
   .solo-ancho { display: none; }
   .pagina { margin-left: 4px; gap: 2px; }
   .banda { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 8px; padding-top: 14px; }
@@ -298,10 +298,24 @@ a:hover, button:hover { color: var(--sub); }
 .caratula .frase { margin: max(18px, calc(min(190px, 17vw) * .22)) 0 0; max-width: 34em; font-size: 16px; line-height: 1.7; text-wrap: pretty; }
 .caratula .credito { margin: 14px 0 0; line-height: 1.7; white-space: pre-line; color: var(--polvo); }
 .caratula .acciones { justify-content: center; margin-top: 18px; }
-.caratula-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 16px 40px; line-height: 1.7; }
-.caratula-pie p { margin: 0; }
-.caratula-pie .copiar { padding: 0; margin-left: 16px; }
-.caratula-pie .nota { justify-self: end; text-align: right; }
+.caratula-pie { display: flex; justify-content: center; }
+
+/* Contacto: como la carátula de una ficha, sobre el video de la obra que se
+   estaba viendo, que sigue andando muy oscurecido. */
+.capa-contacto { background: rgba(12, 10, 8, .84); }
+/* Detrás del contacto se ve solo la imagen: sin el título, los datos ni los botones de la obra */
+body:has(#capaContacto:not([hidden])) .obra .banda,
+body:has(#capaContacto:not([hidden])) .cuadro > button { visibility: hidden; }
+.contacto-cuerpo {
+  min-height: calc(100svh - var(--barra) - env(safe-area-inset-top, 0px));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: max(22px, calc(min(190px, 17vw) * .24));
+  padding: 0 var(--gd) calc(var(--barra) + 24px) var(--g); text-align: center;
+}
+.contacto-cuerpo h1 { margin: 0; font-family: var(--titulo); font-weight: 400; line-height: .92; letter-spacing: -.01em; font-size: min(190px, 17vw); }
+.contacto-datos { display: grid; gap: 10px; justify-items: center; line-height: 1.7; }
+.contacto-datos p { margin: 0; }
+.contacto-mail { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 16px; }
+.contacto-mail .copiar { padding: 0; }
 
 /* Parte de abajo de la ficha: el mismo lenguaje que el índice. Sin líneas, una
    sola columna alineada con la del índice y encabezados como los de escena
@@ -366,11 +380,6 @@ a:hover, button:hover { color: var(--sub); }
   .capa.panel { width: 85vw; }
   .panel { --der: 26px; }
   .panel .indice { --margen: 30px; padding-top: 16px; }
-  /* En el celular: contacto arriba; abajo, la nota y la flecha en su renglón */
-  .caratula-pie { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 12px; }
-  .caratula-pie > p:first-child { grid-column: 1 / -1; }
-  .caratula-pie .nota { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; }
-  .caratula-pie .bajar { grid-column: 2; grid-row: 2; }
 }
 
 /* Video a pantalla completa */
