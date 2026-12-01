@@ -87,8 +87,7 @@ window.VASO = {
         },
         creditos: [
           [{ es: 'Dirección', en: 'Directed by' }, 'Germán Basso'],
-          [{ es: 'Producción', en: 'Production' }, 'Cinema 7 Films'],
-          [{ es: 'Estado', en: 'Status' }, { es: 'En búsqueda de financiamiento para el rodaje', en: 'Seeking production funding' }]
+          [{ es: 'Producción', en: 'Production' }, 'Cinema 7 Films']
         ]
       }
     },

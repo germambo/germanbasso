@@ -923,7 +923,7 @@
       '<section class="contacto-cuerpo"><h1 id="tituloContacto">' + esc(ui('contacto')) + '</h1>' +
       '<div class="contacto-datos"><p class="contacto-mail"><a href="mailto:' + c.email + '">' + esc(c.email) + '</a>' +
       '<button type="button" class="accion copiar" data-copiar>' + corchetes(ui('copiar')) + '</button></p>' +
-      '<p><a href="' + c.instagram.url + '" target="_blank" rel="noopener">Instagram ' + esc(c.instagram.usuario) + '</a></p></div></section>';
+      '<p><a href="' + c.instagram.url + '" target="_blank" rel="noopener" aria-label="Instagram ' + esc(c.instagram.usuario) + '">' + esc(c.instagram.usuario) + '</a></p></div></section>';
   }
   function abrirContacto() {
     capaContacto.innerHTML = htmlContacto();
