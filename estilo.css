@@ -174,18 +174,18 @@ a:hover, button:hover { color: var(--sub); }
 .cuadro.con-video .sonido { display: grid; }
 .cuadro .sonido[aria-pressed="true"] { opacity: .18; }
 /* Volumen: con el sonido activado, una barra vertical blanca arriba del
-   parlante (con aire entre los dos). Casi transparente (15 %); al pasar el
-   mouse o al arrastrarla, 80 %. La parte llena es el volumen (empieza en 80 %).
+   parlante (con aire entre los dos). Casi transparente (25 %); al pasar el
+   mouse o al arrastrarla, 90 %. La parte llena es el volumen (empieza en 80 %).
    Se toca o se arrastra a la altura deseada. */
 .cuadro .volumen {
   position: absolute; right: 22px; bottom: 76px; z-index: 2;
   width: 24px; height: 84px; display: none; justify-content: center;
-  cursor: pointer; touch-action: none; opacity: .15; transition: opacity .25s ease;
+  cursor: pointer; touch-action: none; opacity: .25; transition: opacity .25s ease;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6));
 }
 .cuadro.con-video .sonido[aria-pressed="true"] ~ .volumen { display: flex; }
-.cuadro .volumen:hover, .cuadro .volumen.activa, .cuadro .volumen:focus-visible { opacity: .8; }
-.volumen .riel { position: relative; width: 2px; height: 100%; background: rgba(255, 255, 255, .35); }
+.cuadro .volumen:hover, .cuadro .volumen.activa, .cuadro .volumen:focus-visible { opacity: .9; }
+.volumen .riel { position: relative; width: 4px; height: 100%; background: rgba(255, 255, 255, .35); }
 .volumen .nivel { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--volumen, .8) * 100%); background: #fff; }
 .cuadro .sonido:hover, .cuadro .sonido:focus-visible { opacity: 1; color: #fff; }
 /* Celular: una flecha a cada lado del cuadro, que muestran que se pasa de obra
