@@ -224,6 +224,7 @@
       // dentro del cuadro, que queda quieto (los botones no se mueven).
       el.innerHTML = '<div class="cuadro"><div class="pelicula"><div class="lqip"></div><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>' +
         '<button type="button" class="sonido" aria-pressed="false"></button>' +
+        (puedeVolumen ? '<div class="volumen" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(ui('volumen')) + '"><span class="riel"><span class="nivel"></span></span></div>' : '') +
         '<button type="button" class="volver" aria-label="' + esc(ui('anterior')) + '"><svg width="16" height="28" viewBox="0 0 16 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 1L2 14l13 13"/></svg></button>' +
         '<button type="button" class="seguir" aria-label="' + esc(ui('siguiente')) + '"><svg width="16" height="28" viewBox="0 0 16 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l13 13L1 27"/></svg></button></div><div class="banda"></div>';
       portadaEl.appendChild(el);
@@ -350,6 +351,7 @@
     if (capaTapa()) return;   // detrás de la ficha o del video grande, el clip espera
     var v = s.video;
     v.muted = !(sonido && s.i === actual);
+    if (puedeVolumen) v.volume = volumen;
     var p = v.play();
     if (p && p.catch) p.catch(function (e) {
       diag('play() no arrancó: ' + (e && e.name));
@@ -359,6 +361,22 @@
 
   /* ---------------------------------------------------------------- sonido */
   var sonido = false;
+  // Volumen de los clips (0 a 1). Empieza en 80 % y queda guardado para la
+  // próxima visita. En el iPhone el volumen lo manejan solo los botones del
+  // teléfono (la página no puede cambiarlo): ahí no se muestra la barra.
+  var puedeVolumen = (function () { var v = document.createElement('video'); try { v.volume = 0.5; } catch (e) { return false; } return v.volume === 0.5; })();
+  var volumen = Math.min(1, Math.max(0, parseFloat(leer('vaso-volumen'))));
+  if (isNaN(volumen)) volumen = 0.8;
+  function pintarVolumen() {
+    raiz.style.setProperty('--volumen', volumen.toFixed(3));
+    [].forEach.call(document.querySelectorAll('.volumen'), function (b) { b.setAttribute('aria-valuenow', Math.round(volumen * 100)); });
+  }
+  function ponerVolumen(x) {
+    volumen = Math.min(1, Math.max(0, x));
+    slides.forEach(function (s) { s.video.volume = volumen; });
+    pintarVolumen();
+    guardar('vaso-volumen', volumen.toFixed(2));
+  }
   var ICONO_SI = '<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5.5h3.5L9 1.5v13l-4.5-4H1z" fill="currentColor"/><path d="M12.5 5a4 4 0 0 1 0 6M15 2.5a7.5 7.5 0 0 1 0 11"/></svg>';
   var ICONO_NO = '<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 5.5h3.5L9 1.5v13l-4.5-4H1z" fill="currentColor"/><path d="M12.5 5.5l5 5M17.5 5.5l-5 5"/></svg>';
   // El parlante va en la esquina de cada cuadro. Con sonido queda casi transparente.
@@ -743,7 +761,32 @@
   }
 
   var toque = null;
-  portadaEl.addEventListener('touchstart', function (e) { var p = e.changedTouches[0]; toque = { x: p.clientX, y: p.clientY }; }, { passive: true });
+  portadaEl.addEventListener('touchstart', function (e) { var p = e.changedTouches[0]; toque = e.target.closest('.volumen') ? null : { x: p.clientX, y: p.clientY }; }, { passive: true });
+
+  // La barra de volumen: se arrastra (o se toca) a la altura deseada; arriba es
+  // el máximo. Con el teclado, ↑ ↓ de a 10 %.
+  var arrastreVol = null;
+  function volumenDesde(b, y) { var r = b.getBoundingClientRect(); ponerVolumen(1 - (y - r.top) / r.height); }
+  portadaEl.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.volumen');
+    if (!b) return;
+    e.preventDefault();
+    arrastreVol = b;
+    try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    b.classList.add('activa');
+    volumenDesde(b, e.clientY);
+  });
+  portadaEl.addEventListener('pointermove', function (e) { if (arrastreVol) volumenDesde(arrastreVol, e.clientY); });
+  var soltarVol = function () { if (arrastreVol) { arrastreVol.classList.remove('activa'); arrastreVol = null; } };
+  portadaEl.addEventListener('pointerup', soltarVol);
+  portadaEl.addEventListener('pointercancel', soltarVol);
+  portadaEl.addEventListener('keydown', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('volumen')) return;
+    var d = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1 }[e.key];
+    if (d == null) return;
+    e.preventDefault(); e.stopPropagation();
+    ponerVolumen(volumen + d);
+  });
   portadaEl.addEventListener('touchend', function (e) {
     if (!toque) return;
     var p = e.changedTouches[0], dx = p.clientX - toque.x, dy = p.clientY - toque.y;
@@ -875,7 +918,8 @@
      estaba viendo (sigue andando, muy oscurecido). */
   function htmlContacto() {
     var c = D.contacto;
-    return '<div class="capa-barra"><button type="button" data-cerrar>← ' + esc(ui('volver')) + '</button><span></span></div>' +
+    // Se cierra con «← Volver» o con la X de la otra punta.
+    return '<div class="capa-barra"><button type="button" data-cerrar>← ' + esc(ui('volver')) + '</button><button type="button" class="cerrar-x" data-cerrar aria-label="' + esc(ui('cerrar')) + '"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>' +
       '<section class="contacto-cuerpo"><h1 id="tituloContacto">' + esc(ui('contacto')) + '</h1>' +
       '<div class="contacto-datos"><p class="contacto-mail"><a href="mailto:' + c.email + '">' + esc(c.email) + '</a>' +
       '<button type="button" class="accion copiar" data-copiar>' + corchetes(ui('copiar')) + '</button></p>' +
@@ -1000,6 +1044,7 @@
   portadaEl.addEventListener('click', function (e) {
     if (e.target.closest('.seguir')) { ir(actual + 1); return; }   // las flechas del celular
     if (e.target.closest('.volver')) { ir(actual - 1); return; }
+    if (e.target.closest('.volumen')) return;
     if (e.target.closest('.cuadro')) alternarSonido();
   });
   // Con el modo de bajo consumo del iPhone los clips no arrancan solos: el primer
@@ -1179,6 +1224,7 @@
   textosBarra();
   armarPortada();
   pintarSonido();
+  pintarVolumen();
   if (diagActivo) iniciarDiag();
   (function inicio() {
     var r0 = leerDireccion();

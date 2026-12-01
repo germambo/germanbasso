@@ -224,14 +224,14 @@ window.VASO = {
       trailer: 'Tráiler', ficha: 'Ficha', volver: 'Volver', cerrar: 'Cerrar',
       sinopsis: 'Sinopsis', creditos: 'Créditos', premios: 'Premios y festivales', criticas: 'Críticas', piezas: 'Piezas', reels: 'Reels',
       tambien: 'También', principales: 'Obras', escribime: 'Contacto', copiar: 'Copiar', copiado: 'Copiado',
-      mas: 'Ver más', escuchar: 'Activar sonido', silenciar: 'Silenciar', liviano: 'Modo liviano: imágenes fijas para que cargue rápido.', cargarTodo: 'Cargar los clips igual'
+      mas: 'Ver más', escuchar: 'Activar sonido', silenciar: 'Silenciar', volumen: 'Volumen', liviano: 'Modo liviano: imágenes fijas para que cargue rápido.', cargarTodo: 'Cargar los clips igual'
     },
     en: {
       obras: 'Works', contacto: 'Contact', lang: 'Es', langNombre: 'Español', anterior: 'Previous work', siguiente: 'Next work', fichaAnterior: 'Previous details', fichaSiguiente: 'Next details',
       trailer: 'Trailer', ficha: 'Details', volver: 'Back', cerrar: 'Close',
       sinopsis: 'Synopsis', creditos: 'Credits', premios: 'Awards and festivals', criticas: 'Reviews', piezas: 'Pieces', reels: 'Reels',
       tambien: 'Also', principales: 'Works', escribime: 'Contact', copiar: 'Copy', copiado: 'Copied',
-      mas: 'More', escuchar: 'Turn sound on', silenciar: 'Mute', liviano: 'Light mode: still images so the page loads fast.', cargarTodo: 'Load the clips anyway'
+      mas: 'More', escuchar: 'Turn sound on', silenciar: 'Mute', volumen: 'Volume', liviano: 'Light mode: still images so the page loads fast.', cargarTodo: 'Load the clips anyway'
     }
   }
 };
